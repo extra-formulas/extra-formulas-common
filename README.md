@@ -13,3 +13,49 @@ The declaration is a simple variable called `default_sources`. It should be a di
  It's a boolean flag to request loading the values from the pillar. It's merged AS IS; no lookup pattern, the base pillar is loaded into the resulting object.
 ### grains
  This is a list of all the grains that will be used to add values to the result; the files/values will be loaded and applied in the same order that they appear in the list. Each file should be exactly the name of the grain with the `.yaml` suffix.
+
+### Basic example
+
+Directory structure:
+```
+- spam
+  - defaults
+    - defaults.yaml
+    - os.yaml
+    - os_family.yaml
+    - osfinger.yaml
+  - init.sls
+```
+
+The "init.sls" file should start with something like this:
+```
+{%- set default_sources = {'module' : 'spam', 'defaults' : True, 'pillar' : True, 'grains' : ['os_family', 'os', 'osfinger']} %}
+{%- from "extra_formulas_common/load_config.jinja" import config as spam with context %}
+
+{%- if spam.use is defined %}
+...
+```
+
+### Submodule example
+
+Directory structure:
+```
+- foo
+  - bar
+    - init.sls
+  - defaults
+    - defaults.yaml
+    - os.yaml
+    - os_family.yaml
+    - osfinger.yaml
+  - init.sls
+```
+
+The "bar/init.sls" file should start with something like this:
+```
+{%- set default_sources = {'module' : ['foo', 'bar'], 'defaults' : True, 'pillar' : True, 'grains' : ['os_family', 'os', 'osfinger']} %}
+{%- from "extra_formulas_common/load_config.jinja" import config as bar with context %}
+
+{%- if bar.use is defined %}
+...
+```

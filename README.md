@@ -27,7 +27,7 @@ Directory structure:
   - init.sls
 ```
 
-The "init.sls" file should start with something like this:
+The `init.sls` file should start with something like this:
 ```
 {%- set default_sources = {'module' : 'spam', 'defaults' : True, 'pillar' : True, 'grains' : ['os_family', 'os', 'osfinger']} %}
 {%- from "extra_formulas_common/load_config.jinja" import config as spam with context %}
@@ -51,7 +51,7 @@ Directory structure:
   - init.sls
 ```
 
-The "bar/init.sls" file should start with something like this:
+The `bar/init.sls` file should start with something like this:
 ```
 {%- set default_sources = {'module' : ['foo', 'bar'], 'defaults' : True, 'pillar' : True, 'grains' : ['os_family', 'os', 'osfinger']} %}
 {%- from "extra_formulas_common/load_config.jinja" import config as bar with context %}

@@ -59,3 +59,11 @@ The `bar/init.sls` file should start with something like this:
 {%- if bar.use is defined %}
 ...
 ```
+
+## gpg_ execution module
+
+Extended gpg execution module. This module implements extra execution actions related to the gpg module.
+
+## rpm_ execution module
+
+This module implements extra functionality related to the rpm module.

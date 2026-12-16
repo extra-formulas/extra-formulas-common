@@ -10,7 +10,7 @@ The possible sources of values are:
 
  The script expects a naming convention for the files holding the values. There should be a "defaults" directory in the root of the module, where the YAML files containing the values should live. Then there could be a "defaults.yaml" file for the "everyone" values. There should also be a file matching the grain name for each grain that is used for the configuration.
 
-__version__ = '1.1.0'
+__version__ = '1.2.0'
 #}
 
 {% if default_sources['module'] is string %}
@@ -21,7 +21,7 @@ __version__ = '1.1.0'
 
 {% if default_sources['defaults']|default(false) %}
     {% import_yaml default_sources['module'][0] ~ '/defaults/defaults.yaml' as defaults %}
-    {% set inner = namespace(values=defaults) %}
+    {% set inner = namespace(values=defaults or {}) %}
     {% for submodule in default_sources['module'][1:] %}
         {% set inner.values = inner.values[submodule]|default({}, true) %}
     {% endfor %}

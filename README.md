@@ -60,10 +60,51 @@ The `bar/init.sls` file should start with something like this:
 ...
 ```
 
-## gpg_ execution module
-
-Extended gpg execution module. This module implements extra execution actions related to the gpg module.
-
 ## rpm_ execution module
 
-This module implements extra functionality related to the rpm module.
+Extra functionality related to the rpm module, mostly to manage the GPG keys in the RPM database.
+
+GPG keys are inspected by importing them into a throwaway RPM database, so the key names always match what the local `rpm` produces (the short key ID on RPM 4, the full fingerprint on RPM 6), and any key format that `rpm` understands (like OpenPGP v6 keys) works. GnuPG isn't needed.
+
+A key source can be a key file or the key content itself:
+- `key_file`: a plain path, a `file://` URL, or any URL that `cp.cache_file` can fetch (`salt://`, `http://`, `https://`, `ftp://`, ...). This means the value of `gpgkey` in a repo definition can be used as is (one URL at a time).
+- `key_content`: the key, as text.
+
+A key file can contain several keys; every function works with all of them.
+
+### Functions
+- `key_details(key_file=None, key_content=None)`: the keys contained in the source, as a dict of rpm name (`gpg-pubkey-<id>-<release>`) to summary. Nothing is changed on the system.
+- `import_gpg_key(key_file=None, key_content=None)`: import the keys into the RPM database. Returns the sorted list of their rpm names.
+- `list_gpg_keys(key_id=None)`: the keys in the RPM database, as a dict of rpm name to summary. With `key_id` (the part after `gpg-pubkey-`), only the matching ones.
+- `remove_gpg_key(key_id=None, key_file=None, key_content=None)`: remove a key by its ID, or the keys contained in a source. Returns the sorted list of rpm names removed.
+- `run(*params, **kwargs)`: run `rpm` (without a shell) with the given parameters; keyword arguments become `--key=value`. Returns the `cmd.run_all` result.
+
+Example:
+```
+salt '*' rpm_.key_details key_file=https://packages.broadcom.com/artifactory/api/security/keypair/SaltProjectKey/public
+```
+
+## rpm_ state module
+
+States to manage the GPG keys in the RPM database. Both take exactly one of `key_path` (a path or URL, as `key_file` above) or `key_content`, and act on every key contained in it. Test mode is supported.
+
+- `imported_gpg_key`: make sure the keys are in the RPM database. Only the missing keys are reported in `changes`, under `added`.
+- `removed_gpg_key`: make sure the keys are not in the RPM database. The removed keys are reported in `changes`, under `removed`.
+
+Example:
+```
+rocky_key:
+  rpm_.imported_gpg_key:
+    - key_path: file:///etc/pki/rpm-gpg/RPM-GPG-KEY-Rocky-10
+
+salt_key:
+  rpm_.imported_gpg_key:
+    - key_path: https://packages.broadcom.com/artifactory/api/security/keypair/SaltProjectKey/public
+
+old_key:
+  rpm_.removed_gpg_key:
+    - key_content: |
+        -----BEGIN PGP PUBLIC KEY BLOCK-----
+        ...
+        -----END PGP PUBLIC KEY BLOCK-----
+```
